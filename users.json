@@ -1,0 +1,12 @@
+{
+    "Hans": {
+        "password": "$2y$10$W4kSL0hauuEnZxBulKqzUeJ9NsnSWRz5SRUFgz3Ar2rHGtBwUUg5S",
+        "progress": {
+            "gamesPlayed": 0,
+            "totalSeconds": 0,
+            "totalCorrect": 0,
+            "totalWrong": 0,
+            "progressByBook": []
+        }
+    }
+}

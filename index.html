@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gateway B2 - Procvičování</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <button id="theme-toggle" class="btn icon-btn" onclick="toggleTheme()" title="Přepnout tmavý režim">🌙</button>
+
+        <div id="login-screen">
+            <h1>🇬🇧 Slovíčka B2</h1>
+            <div class="form-group" style="text-align: center;">
+                <input type="text" id="username" placeholder="Jméno (Login)" autocomplete="off" style="margin-bottom: 10px;">
+                <input type="password" id="password" placeholder="Heslo" style="margin-bottom: 10px;">
+            </div>
+            <div id="login-feedback" style="color: #dc3545; margin-bottom: 10px; min-height: 20px;"></div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn primary" onclick="handleAuth('login')">Přihlásit</button>
+                <button class="btn secondary" onclick="handleAuth('register')">Registrovat</button>
+            </div>
+        </div>
+
+        <div id="selection-screen" class="hidden">
+            <div class="header">
+                <h2 id="welcome-msg">Vítej</h2>
+                <div>
+                    <button class="btn info sm" onclick="showGlobalStats()">📊 Statistiky</button>
+                    <button class="btn secondary sm" onclick="logout()">Odhlásit</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Učebnice:</label>
+                <select id="book-select">
+                    <option value="gateway-b2">Gateway to the World B2</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Lekce:</label>
+                <select id="unit-select">
+                    <option value="1">Unit 1 - Studium (Studying)</option>
+                    <option value="2">Unit 2 - Práce (Work)</option>
+                    <option value="3">Unit 3 - Doprava (Transport)</option>
+                    <option value="4">Unit 4 - Osobnost (Personality)</option>
+                    <option value="5">Unit 5 - Peníze (Money)</option>
+                    <option value="6">Unit 6 - Zdraví (Health)</option>
+                    <option value="7">Unit 7 - Zábava (Entertainment)</option>
+                    <option value="8">Unit 8 - Svět a příroda (The World)</option>
+                    <option value="9">Unit 9 - Technologie (Technology)</option>
+                    <option value="10">Unit 10 - Zprávy (News)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Forma procvičování:</label>
+                <select id="mode-select">
+                    <option value="abc">🅰️🅱️ Výběr z možností (ABC)</option>
+                    <option value="typing">⌨️ Psaní překladu (Typing)</option>
+                    <option value="matching">🔗 Spojovačka (Matching)</option>
+                </select>
+            </div>
+            <button class="btn primary full-width" onclick="startGame()">Začít hru</button>
+        </div>
+
+        <div id="game-screen" class="hidden">
+            <div id="single-word-header" class="game-header">
+                <span>Přelož slovo:</span>
+                <h2 id="question-word">...</h2>
+                <p id="pronunciation" class="pronunciation"></p>
+            </div>
+            <div id="matching-header" class="game-header hidden">
+                <h2>Spoj správné dvojice</h2>
+                <p>Klikni na anglické slovo a pak na jeho český překlad.</p>
+            </div>
+
+            <div id="options-container" class="hidden"><div id="options-grid"></div></div>
+            
+            <div id="typing-container" class="hidden">
+                <input type="text" id="typing-input" placeholder="Napiš český překlad..." autocomplete="off">
+                <div id="typing-feedback"></div>
+                <div class="typing-controls">
+                    <button id="check-btn" class="btn primary" onclick="checkTypingAnswer()">Zkontrolovat (Enter)</button>
+                    <button id="next-btn" class="btn secondary hidden" onclick="nextTypingWord()">Další slovo ➝</button>
+                </div>
+            </div>
+
+            <div id="matching-container" class="hidden">
+                <div class="matching-columns">
+                    <div id="col-en" class="match-col"></div>
+                    <div id="col-cz" class="match-col"></div>
+                </div>
+            </div>
+            
+            <div id="round-finished-overlay" class="overlay hidden">
+                <div class="overlay-content">
+                    <h2>🎉 Skvělá práce!</h2>
+                    <p>Všechny páry byly úspěšně spojeny.</p>
+                    <button class="btn primary" onclick="continueMatching()">Další várka ➝</button>
+                </div>
+            </div>
+
+            <div id="summary-overlay" class="overlay hidden">
+                <div class="overlay-content">
+                    <h1>🏆 Lekce dokončena!</h1>
+                    <div class="stats-box single-col">
+                        <p>Čas: <strong id="final-time">00:00</strong></p>
+                        <p>Skóre: <strong id="final-score">0/0</strong></p>
+                        <p>Úspěšnost: <strong id="final-percent">0%</strong></p>
+                    </div>
+                    <div class="stats-actions center">
+                        <button class="btn primary" onclick="restartGame()">Zopakovat</button>
+                        <button class="btn secondary" onclick="showSelection()">Menu</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-controls">
+                <button class="btn text-only" onclick="showSelection()">❌ Ukončit a zpět do menu</button>
+            </div>
+        </div>
+        
+        <div id="global-stats-overlay" class="overlay hidden">
+            <div class="overlay-content big-overlay">
+                <h1>📊 Tvoje Statistiky</h1>
+                
+                <div class="stats-filter">
+                    <label for="stats-book-filter">Zobrazit statistiky pro:</label>
+                    <select id="stats-book-filter" onchange="updateStatsView()"></select>
+                </div>
+
+                <div class="stats-columns">
+                    <div class="stats-box">
+                        <h3>Celkově (Vše)</h3>
+                        <p>Odehrané hry: <strong id="gs-games">0</strong></p>
+                        <p>Celkový čas: <strong id="gs-time">0 min</strong></p>
+                        <p>Úspěšnost: <strong id="gs-percent">0%</strong></p>
+                    </div>
+
+                    <div class="stats-box">
+                        <h3>Po lekcích (Vybraná kniha)</h3>
+                        <div id="unit-stats-list" class="scrollable-list">
+                            <p style="text-align:center; padding: 20px;">Načítám...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-actions">
+                    <button class="btn danger" onclick="resetStatistics()">🗑️ Smazat data</button>
+                    <button class="btn primary" onclick="closeGlobalStats()">Zavřít ✕</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="getawayb2.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
